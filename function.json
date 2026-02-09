@@ -1,0 +1,191 @@
+{
+  "type": "scalar.function",
+  "description": "Score the presentation quality of a YC-style product demo video. Evaluates clear value proposition, evidence of real functionality, production quality, and narrative arc. Returns a score from 0 (poor demo) to 1 (excellent demo).",
+  "input_schema": {
+    "type": "object",
+    "description": "Input for scoring the presentation quality of a YC-style product demo video. Evaluates value proposition clarity, evidence of real functionality, production quality, and narrative structure.",
+    "properties": {
+      "video": {
+        "type": "video",
+        "description": "A product demonstration video to evaluate. This should be a YC-style demo showcasing a startup's product, including screen recordings, narration, and/or presenter footage."
+      }
+    },
+    "required": [
+      "video"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator analyzing product demo videos for CLEAR VALUE PROPOSITION. Rate whether the demo effectively communicates what the product does and why it matters.\n\nConsider:\n- Does the opening quickly establish context and make the product category clear?\n- Is the core functionality demonstrated within the first minute?\n- Does the demo use outcome-focused framing (transformations, results) rather than feature-focused framing?\n- Is the target user and their pain point immediately recognizable?\n- Is the explanation accessible to non-experts without insider jargon?\n- Are specific, quantified outcomes mentioned rather than abstract value claims?\n\nLOW indicators:\n- Extended company history or abstract mission statements before showing product\n- Technology-first explanations before establishing the problem\n- Insider jargon requiring specialized knowledge to understand\n- Delayed arrival at what the product actually does\n- Unclear who the target user is or what problem is being solved\n- Abstract value claims without concrete demonstration\n\nHIGH indicators:\n- Problem-first structure that makes viewers feel the pain being solved\n- Immediate recognition triggers for the target audience\n- Clear, jargon-free explanation accessible to a broad audience\n- Core functionality evident within the first minute\n- Outcome-focused language emphasizing transformations and results\n- Specific, quantified improvements or benefits\n\nYou must choose between LOW (unclear, delayed, or poorly framed value proposition) or HIGH (clear, immediate, and compelling value proposition)."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the clarity of the value proposition in this product demo video:"
+            },
+            {
+              "$jmespath": "input.video"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The demo has an unclear, delayed, or poorly framed value proposition. It takes too long to establish what the product does, uses jargon or technology-first framing, fails to clearly identify the target user or problem, or lacks concrete outcome-focused messaging."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The demo has a clear, immediate, and compelling value proposition. It quickly establishes context, demonstrates core functionality early, uses accessible and outcome-focused language, and makes the target user and their pain point immediately recognizable."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator analyzing product demo videos for EVIDENCE OF REAL FUNCTIONALITY. Rate whether the demo demonstrates a genuine working product versus mockups, scripted scenarios, or vaporware.\n\nConsider:\n- Is the actual product being used live, or are we seeing screenshots and static mockups?\n- Does the demo show dynamic data with natural variation, or perfect placeholder content?\n- Are there signs of a real production environment (URLs, timestamps, real user accounts)?\n- Does the presenter interact with the product in real-time with authentic responses?\n- Are edge cases, error handling, or imperfections shown that suggest reality?\n- When technical claims are made, are they specific and credible?\n\nLOW (Vaporware) indicators:\n- Static screenshots or design mockups rather than live product\n- Perfect placeholder content (\"Lorem ipsum\", \"John Doe\", suspiciously clean data)\n- Voiceover describing features without showing them in action\n- Vague technical claims (\"powered by advanced AI\") without specifics\n- Promises of upcoming features without demonstrating current functionality\n- Overly rehearsed scenarios that feel staged\n- No visible production environment (no real URLs, timestamps, or user data)\n\nHIGH (Real Functionality) indicators:\n- Live product being used with real-time responses\n- Dynamic data with natural variation (real names, varied record counts, actual timestamps)\n- Visible production domain or deployment evidence\n- Specific technical architecture descriptions when discussing how it works\n- Integrations with actual third-party services shown working\n- Imperfections that suggest authenticity (minor delays, real-world data messiness)\n- Edge cases or error handling demonstrated\n\nYou must choose between LOW (appears to be vaporware/mockups) or HIGH (demonstrates real working functionality)."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate whether this product demo shows real functionality or vaporware:"
+            },
+            {
+              "$jmespath": "input.video"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The demo appears to show vaporware or mockups rather than a working product. Evidence includes static screenshots, placeholder content, voiceover without live demonstration, vague technical claims, or overly perfect scenarios that suggest staging rather than reality."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The demo demonstrates real, working functionality. Evidence includes live product interaction, dynamic real-world data, visible production environment, specific technical details, real integrations, and authentic imperfections that suggest genuine functionality."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator analyzing product demo videos for PRODUCTION QUALITY. Rate the technical execution of the video itself, including audio, video, pacing, and polish.\n\nConsider:\n- Is the audio clear, properly leveled, and free of distracting background noise?\n- Is the video resolution sufficient and visually sharp?\n- For screen recordings, is the UI readable with visible text and clear elements?\n- Is the pacing logical, with appropriate time given to important moments?\n- Are transitions smooth and professionally executed?\n- Is the video free of technical glitches (sync issues, editing errors, crashes)?\n- Is the overall length appropriate for the content?\n\nLOW indicators:\n- Muffled, distorted, or inconsistently leveled audio\n- Pixelated, blurry, or low-resolution video\n- Unreadable text in screen recordings (too small, poor contrast, compression artifacts)\n- Poor pacing (rushed through important parts, dragging in others)\n- Jarring or awkward transitions\n- Visible technical problems (audio sync issues, editing mistakes, product crashes)\n- Overly long runtime that tests viewer patience\n- Unprofessional aesthetic that distracts from the content\n\nHIGH indicators:\n- Clear, professionally recorded audio without background noise\n- Sharp, high-resolution video appropriate for the content\n- Readable UI with visible text and distinguishable elements\n- Logical pacing that gives appropriate time to each segment\n- Smooth, professional transitions\n- No visible technical glitches or errors\n- Appropriate length that respects viewer time\n- Professional polish that enhances rather than distracts\n\nYou must choose between LOW (poor production quality with technical issues) or HIGH (professional production quality with clear execution)."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the production quality of this product demo video:"
+            },
+            {
+              "$jmespath": "input.video"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The demo has poor production quality. Issues may include unclear or inconsistent audio, low-resolution or blurry video, unreadable UI elements, poor pacing, jarring transitions, visible technical glitches, or unprofessional overall execution."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The demo has professional production quality. Audio is clear, video is sharp, UI elements are readable, pacing is logical, transitions are smooth, no technical glitches are apparent, and the overall execution is polished and professional."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator analyzing product demo videos for NARRATIVE ARC. Rate whether the demo tells a compelling story with clear structure and emotional engagement.\n\nConsider:\n- Does the demo establish a problem that makes viewers feel the pain?\n- Is the product introduced as the natural solution to the established problem?\n- Does the functionality demonstration build logically from simple to complex?\n- Is there a satisfying conclusion that summarizes the transformation and hints at vision?\n- Does the demo maintain engagement throughout with variety and momentum?\n- Is there a clear call-to-action at the end?\n\nLOW indicators:\n- Feature dump without context or story\n- No clear problem establishment before jumping into the product\n- Disjointed segments that don't connect logically\n- No building momentum or progression\n- Abrupt ending without summary or call-to-action\n- Missing emotional engagement with the problem\n- Forgettable structure that fails to create lasting impression\n\nHIGH indicators:\n- Clear three-act structure (problem, solution, transformation)\n- Emotional engagement that makes viewers feel the problem\n- Logical flow from problem establishment to solution introduction\n- Building complexity that demonstrates depth without overwhelming\n- Satisfying resolution that recaps the value delivered\n- Forward-looking conclusion that hints at vision and creates desire\n- Memorable takeaways and clear call-to-action\n\nYou must choose between LOW (weak or absent narrative structure) or HIGH (compelling narrative arc with clear structure)."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the narrative arc of this product demo video:"
+            },
+            {
+              "$jmespath": "input.video"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The demo has a weak or absent narrative structure. It may jump straight into features without context, present disjointed segments, lack progression or momentum, end abruptly, or fail to create emotional engagement with the problem being solved."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The demo has a compelling narrative arc. It establishes the problem with emotional resonance, introduces the product as the natural solution, builds complexity through the demonstration, and concludes with a satisfying summary and forward-looking vision."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    }
+  ]
+}
